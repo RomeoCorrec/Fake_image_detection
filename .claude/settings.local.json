@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Skill(grill-me)",
+      "Skill(superpowers:writing-plans)",
+      "Bash(New-Item -ItemType Directory -Force \"C:\\\\Users\\\\romeo\\\\Documents\\\\Projets_ENS\\\\Fake_image_detection\\\\docs\\\\superpowers\\\\plans\")",
+      "Bash(Out-Null)",
+      "Bash(Write-Output \"done\")",
+      "PowerShell(New-Item *)",
+      "Skill(superpowers:subagent-driven-development)"
+    ]
+  }
+}
