@@ -123,7 +123,7 @@ def analyze_all(pil_img):
     )
 
 
-with gr.Blocks(title="Forensic AI Image Detector", theme=gr.themes.Soft()) as demo:
+with gr.Blocks(title="Forensic AI Image Detector") as demo:
     gr.Markdown("# Forensic AI Image Detector\nUpload an image and choose your analysis method.")
     image_input = gr.Image(type="pil", label="Input Image")
 
@@ -160,4 +160,4 @@ with gr.Blocks(title="Forensic AI Image Detector", theme=gr.themes.Soft()) as de
             txt_all = gr.Markdown()
             btn_all.click(analyze_all, inputs=image_input, outputs=txt_all)
 
-demo.launch()
+demo.launch(theme=gr.themes.Soft())
