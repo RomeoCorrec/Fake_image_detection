@@ -2,7 +2,7 @@ import argparse
 import glob
 import numpy as np
 import cv2
-from sklearn.metrics import roc_auc_score, f1_score, classification_report
+from sklearn.metrics import roc_auc_score, f1_score
 
 from src.frequency.fft_analysis import score_fft
 from src.frequency.srm_residuals import score_srm
