@@ -42,7 +42,9 @@ def test_score_fft_returns_dict():
     assert 0.0 <= result["score"] <= 1.0
 
 
-def test_periodic_image_scores_higher_than_smooth():
-    gan_img = make_synthetic_gan_image()
-    natural_img = make_natural_image()
-    assert score_fft(gan_img)["score"] >= score_fft(natural_img)["score"]
+def test_smooth_image_scores_higher_than_periodic():
+    # After inversion: smooth FFT spectrum (low curvature) = higher AI score.
+    # Diffusion models produce smoother images than real photos with texture/noise.
+    textured_img = make_synthetic_gan_image()
+    smooth_img = make_natural_image()
+    assert score_fft(smooth_img)["score"] >= score_fft(textured_img)["score"]

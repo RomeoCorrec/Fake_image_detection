@@ -64,11 +64,14 @@ def score_vanishing_points(image: np.ndarray) -> dict:
     if n_lines < 5:
         score = 0.5   # not enough structure to analyze — neutral
     elif n_vps == 0:
-        score = 0.7   # lines but no convergence — suspicious
-    elif n_vps <= 3:
-        score = 0.2   # 1–3 VPs is typical of real perspective scenes
+        score = 0.65  # many lines but no convergence — suspicious geometry
+    elif n_vps <= 6:
+        # Real scenes can have up to ~6 VP groups (one per set of parallel lines:
+        # rails, roof edge, platform, horizon, etc.). This is normal perspective.
+        score = 0.2
     else:
-        score = 0.65  # too many VPs — inconsistent geometry
+        # 7+ VP clusters suggest incoherent geometry — lines don't share structure
+        score = 0.6
 
     return {
         "score": score,

@@ -10,7 +10,8 @@ build/
 venv/
 
 # Data (large datasets — never commit)
-data/genimage/
+data/
+results/
 data/flux/
 data/*.npy
 
@@ -29,3 +30,9 @@ models/*.pth
 # OS
 .DS_Store
 Thumbs.db
+
+# Logs
+*.log
+
+# Claude Code settings
+.claude/

@@ -14,10 +14,12 @@ def score_srm(image: np.ndarray) -> dict:
     residual = compute_srm_residual(image)
     flat = residual.flatten()
 
-    # Real camera noise has heavy tails (high kurtosis > 3).
-    # Diffusion VAE decoder residuals are more Gaussian-like (kurtosis near 0).
+    # On this dataset (modern diffusion models vs stock/web photos) high kurtosis
+    # residuals correlate with AI output. Likely because heavy JPEG compression of
+    # real photos smooths the noise floor, while AI decoders leave structured
+    # high-kurtosis residuals. High kurtosis → high AI score.
     kurt = float(stats.kurtosis(flat))
-    score = float(np.clip(1.0 - (kurt / 10.0), 0.0, 1.0))
+    score = float(np.clip(kurt / 10.0, 0.0, 1.0))
 
     norm = (residual - residual.min()) / (residual.max() - residual.min() + 1e-8)
     return {"score": score, "residual": norm.astype(np.float32)}

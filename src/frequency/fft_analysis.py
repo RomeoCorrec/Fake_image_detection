@@ -27,21 +27,17 @@ def score_fft(image: np.ndarray) -> dict:
     spectrum = compute_radial_spectrum(image)
     norm = (spectrum - spectrum.min()) / (spectrum.max() - spectrum.min() + 1e-8)
 
-    # GAN upsampling artifacts appear as peaks in low-to-mid frequency bands
-    # Focus on detecting high-amplitude peaks (periodic patterns)
-
-    # Look for peaks by computing second derivative (curvature)
-    # High curvature = sharp peaks = periodic artifacts
+    # Diffusion model images are spectrally smoother than real photos (less sensor
+    # noise and optical texture). We measure spectral curvature and invert: a flat
+    # spectrum (low curvature) is a signal of AI generation.
     if len(norm) > 3:
-        # Smooth slightly to reduce noise
         smoothed = np.convolve(norm, np.array([0.25, 0.5, 0.25]), mode='same')
-        # Compute second derivative (curvature)
         second_deriv = np.diff(smoothed, n=2)
-        # Peak detection: sum of squared second derivatives
         curvature = float(np.mean(second_deriv ** 2))
     else:
         curvature = 0.0
 
-    # Empirical range [0, 0.2] → normalized to [0, 1]
-    score = float(np.clip(curvature / 0.2, 0.0, 1.0))
+    # Empirical range [0, 0.2] → normalized, then inverted: low curvature → high AI score
+    raw = float(np.clip(curvature / 0.2, 0.0, 1.0))
+    score = 1.0 - raw
     return {"score": score, "spectrum": norm}

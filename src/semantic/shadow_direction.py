@@ -26,12 +26,24 @@ def score_shadow_consistency(image: np.ndarray) -> dict:
     dominant_angle = float(np.arctan2(sin_mean, cos_mean))
 
     R = np.sqrt(sin_mean ** 2 + cos_mean ** 2)
-    # Clamp R to avoid log(0) and log(x > 1), which would cause NaN
     R = np.clip(R, 1e-8, 1.0)
     circular_std = float(np.sqrt(np.maximum(-2 * np.log(R), 0)))
 
-    # High circular std → inconsistent light → more likely AI
-    score = float(np.clip(circular_std / np.pi, 0.0, 1.0))
+    # Scoring rationale:
+    # - std < 0.5 rad (29°): single dominant light source → strongly real (0.1)
+    # - std < 1.0 rad (57°): somewhat consistent → probably real (0.3)
+    # - std 1.0–2.2 rad: complex scene, method can't discriminate → neutral (0.5)
+    # - std > 2.2 rad: near-uniform distribution, slightly suspicious (0.6)
+    # Complex real images (crowd, forest, cityscape) and complex AI images both
+    # land in the neutral zone — we avoid false positives by not over-claiming.
+    if circular_std < 0.5:
+        score = 0.1
+    elif circular_std < 1.0:
+        score = 0.3
+    elif circular_std < 2.2:
+        score = 0.5
+    else:
+        score = 0.6
 
     return {
         "score": score,
